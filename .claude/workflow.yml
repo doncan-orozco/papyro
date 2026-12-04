@@ -98,3 +98,119 @@ agents:
 
 golden:
   root: .claude/golden
+
+# What /flow:audit-ux walks and what /flow:plan-feature designs against (flow 0.11). Start the app with `bin/dev` (port 3030).
+# Use lvh.me, never localhost: the session cookie is for .lvh.me, and Studio lives at http://studio.lvh.me:3030.
+ux:
+  base_url: http://lvh.me:3030
+  viewports: [mobile, desktop]   # readers are on a phone; writing in Studio is a desktop job
+  sign_in: >
+    Sign in at /en/session/new with email and password as the seeded author elena@papyro.local (password in
+    db/seeds/development/authors.rb). Never Google sign-in. Never the article translate action (it calls an external AI API):
+    a translation is written by hand. Never purge an article from the trash, and never edit another author's work.
+  reset: "bin/rails db:seed:replant"   # TRUNCATES every table of the development database and reloads the seeds: hand-made local data is lost
+  conventions: >
+    Text is king: one calm reading column, chrome kept minimal. Every user-facing string exists in English and Spanish; an
+    article is written in one language, then translated. The editor autosaves and shows its status; publishing is an explicit
+    step in a dialog; delete moves to the trash and is confirmed, and only the trash deletes for good.
+  skills: [design-system, accessibility]
+  plan: advised
+  personas:
+    - id: reader
+      description: "An anonymous visitor on a phone who wants something to read; holds nothing but a topic in mind."
+    - id: author
+      description: >
+        A signed-in writer (the seeded author Elena) on a laptop, who has a finished article as Markdown text in a notes app
+        and a cover image file on disk.
+  features:
+    - id: reading
+      tasks:
+        - id: read-article
+          goal: "Read an article that looks interesting"
+          persona: reader
+          priority: 1
+          start: /
+          resume_from: /en/articles
+          done_when: "the full text of the article is on screen"
+          budget: {clicks: 2}
+        - id: find-article-by-topic
+          goal: "Find an article about a topic you have in mind"
+          persona: reader
+          priority: 2
+          start: /
+          resume_from: /en/search
+          done_when: "a list of matching articles is shown"
+        - id: read-in-spanish
+          goal: "Read the site in Spanish"
+          persona: reader
+          priority: 2
+          start: /
+          resume_from: /en/articles
+          done_when: "the navigation and the article are in Spanish"
+        - id: see-author-work
+          goal: "See what else this author has written"
+          persona: reader
+          priority: 3
+          start: /
+          resume_from: /en/articles
+          done_when: "the author's page lists their articles"
+    # Studio is on another host (studio.lvh.me), and resume_from takes a path of base_url: the writing tasks have none, so a walk
+    # that finds no way into Studio from the public site leaves the rest of the flow unjudged.
+    - id: writing
+      tasks:
+        - id: publish-article
+          goal: "Write a new article and publish it"
+          persona: author
+          priority: 1
+          start: /
+          done_when: "the article is marked published and opens on the public site"
+          budget: {clicks: 6}
+        - id: edit-published-article
+          goal: "Fix a typo in an article you already published"
+          persona: author
+          priority: 1
+          start: /
+          done_when: "the editor shows the change as saved"
+          budget: {clicks: 4}
+        - id: publish-translation
+          goal: "Offer one of your articles in Spanish too"
+          persona: author
+          priority: 2
+          start: /
+          knows: "has the Spanish text written out already, in the notes app"
+          done_when: "the Spanish version is shown as published"
+        - id: unpublish-article
+          goal: "Take an article off the public site without losing it"
+          persona: author
+          priority: 3
+          start: /
+          done_when: "the article is listed as a draft"
+        - id: delete-and-restore-article
+          goal: "Throw away a draft, then get it back"
+          persona: author
+          priority: 3
+          start: /
+          done_when: "the draft is back in the active list"
+    - id: account
+      tasks:
+        - id: create-account
+          goal: "Get an account so you can write"
+          persona: reader
+          priority: 2
+          start: /
+          resume_from: /en/sign_up
+          done_when: "the page says the account was created, or asks to verify the email"
+        - id: update-profile
+          goal: "Change the bio readers see on your page"
+          persona: author
+          priority: 2
+          start: /
+          resume_from: /settings/profile/edit
+          done_when: "the page confirms the profile was saved"
+        - id: change-password
+          goal: "Change your password"
+          persona: author
+          priority: 3
+          start: /
+          resume_from: /settings/security/edit
+          done_when: "the page confirms the new password"
