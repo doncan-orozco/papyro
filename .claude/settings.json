@@ -8,7 +8,9 @@
       "Bash(bin/brakeman:*)",
       "Bash(bin/rails test:*)",
       "Bash(bin/ci:*)",
-      "Bash(git config flow.*)"
+      "Bash(git config flow.*)",
+      "Bash(bin/worker-env:*)",
+      "Bash(source bin/worker-env)"
     ]
   }
 }
